@@ -942,3 +942,13 @@ input[type="range"]:disabled {
 .gears-panel {
   grid-column: 1 / -1;
 }
+
+.cooling-panel {
+  grid-column: 1 / -1;
+}
+
+.state-badge.danger {
+  color: #fecaca;
+  border-color: #ef4444;
+  background: rgba(239, 68, 68, 0.2);
+}

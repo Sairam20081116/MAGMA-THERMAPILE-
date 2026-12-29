@@ -443,6 +443,22 @@
         </p>
         <div class="plates-grid" id="gearsGrid"></div>
       </section>
+
+      <!-- Phase 18: Emergency Cooling System -->
+      <section class="panel cooling-panel" aria-labelledby="coolingHeading">
+        <div class="panel-header">
+          <h2 id="coolingHeading">Emergency Cooling System</h2>
+          <span class="state-badge" id="overheatBadge">NOMINAL</span>
+        </div>
+        <p class="panel-hint">
+          If T<sub>hot</sub> exceeds 950 °C while active, engage emergency cooling to prevent thermopile overheating.
+        </p>
+        <div class="panel-footer">
+          <button id="emergencyCoolBtn" class="btn btn-primary" type="button" disabled>
+            Activate Emergency Cooling (-200 °C)
+          </button>
+        </div>
+      </section>
     </main>
   </div>
 

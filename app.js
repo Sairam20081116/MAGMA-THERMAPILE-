@@ -178,6 +178,8 @@
     startTimedBtn: document.getElementById("startTimedBtn"),
     passageBadge: document.getElementById("passageBadge"),
     gearsGrid: document.getElementById("gearsGrid"),
+    overheatBadge: document.getElementById("overheatBadge"),
+    emergencyCoolBtn: document.getElementById("emergencyCoolBtn"),
   };
 
   function logEvent(message, isActiveEvent = false) {
@@ -898,6 +900,22 @@
     renderGears();
   }
 
+  function renderEmergencyCooling() {
+    const overheating = state.active && state.tHot > 950;
+    el.overheatBadge.classList.toggle("danger", overheating);
+    el.overheatBadge.classList.toggle("active", !overheating);
+    el.overheatBadge.textContent = overheating ? "OVERHEAT WARNING" : "NOMINAL";
+    el.emergencyCoolBtn.disabled = !overheating;
+  }
+
+  function activateEmergencyCooling() {
+    if (!state.active || state.tHot <= 950) return;
+    state.tHot = Math.max(400, state.tHot - 200);
+    el.hotTempInput.value = String(state.tHot);
+    logEvent(`Emergency cooling engaged! T_hot reduced to ${state.tHot} °C.`, true);
+    updateUI();
+  }
+
   function updateUI() {
     const deltaT = Math.max(0, state.tHot - state.tCold);
     const rInternal = state.junctions * RESISTANCE_PER_PAIR;
@@ -946,6 +964,7 @@
     renderMovingTargets();
     renderTimedChallenge();
     renderGears();
+    renderEmergencyCooling();
   }
 
   el.activateBtn.addEventListener("click", () => {
@@ -1024,6 +1043,7 @@
   el.activateT1Btn.addEventListener("click", () => activateMovingTarget(0));
   el.activateT2Btn.addEventListener("click", () => activateMovingTarget(1));
   el.startTimedBtn.addEventListener("click", startTimedChallenge);
+  el.emergencyCoolBtn.addEventListener("click", activateEmergencyCooling);
 
   // Smooth platform movement loop
   setInterval(() => {
