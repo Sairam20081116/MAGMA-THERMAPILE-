@@ -934,3 +934,7 @@ input[type="range"]:disabled {
   color: var(--active);
   z-index: 3;
 }
+
+.timed-panel {
+  grid-column: 1 / -1;
+}

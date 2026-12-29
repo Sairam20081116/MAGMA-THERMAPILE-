@@ -71,6 +71,17 @@
       { pos: 15, dir: 1, speed: 4, active: false },
       { pos: 85, dir: -1, speed: 5, active: false },
     ],
+    timedChallenge: {
+      running: false,
+      completed: false,
+      timeLeft: 20,
+      nodes: [
+        { id: "A1", lane: "Lane A", synced: false },
+        { id: "A2", lane: "Lane A", synced: false },
+        { id: "B1", lane: "Lane B", synced: false },
+        { id: "B2", lane: "Lane B", synced: false },
+      ],
+    },
   };
 
   const el = {
@@ -157,6 +168,9 @@
     movingTarget2: document.getElementById("movingTarget2"),
     activateT1Btn: document.getElementById("activateT1Btn"),
     activateT2Btn: document.getElementById("activateT2Btn"),
+    timedBadge: document.getElementById("timedBadge"),
+    dualLaneGrid: document.getElementById("dualLaneGrid"),
+    startTimedBtn: document.getElementById("startTimedBtn"),
   };
 
   function logEvent(message, isActiveEvent = false) {
@@ -782,6 +796,59 @@
     renderMovingTargets();
   }
 
+  function renderTimedChallenge() {
+    const tc = state.timedChallenge;
+    el.timedBadge.classList.toggle("active", tc.completed);
+    if (tc.completed) {
+      el.timedBadge.textContent = "CHALLENGE COMPLETE";
+    } else if (tc.running) {
+      el.timedBadge.textContent = `RUNNING · ${tc.timeLeft}s`;
+    } else if (tc.timeLeft === 0) {
+      el.timedBadge.textContent = "TIME EXPIRED";
+    } else {
+      el.timedBadge.textContent = `READY · ${tc.timeLeft}s`;
+    }
+
+    el.startTimedBtn.disabled = tc.running;
+    el.dualLaneGrid.innerHTML = "";
+
+    tc.nodes.forEach((node) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `switch-btn${node.synced ? " active" : ""}`;
+      btn.textContent = node.synced ? `${node.lane} · ${node.id} ✓` : `${node.lane} · ${node.id}`;
+      btn.disabled = !tc.running || node.synced || tc.completed;
+      btn.addEventListener("click", () => syncLaneNode(node.id));
+      el.dualLaneGrid.appendChild(btn);
+    });
+  }
+
+  function startTimedChallenge() {
+    const tc = state.timedChallenge;
+    tc.running = true;
+    tc.completed = false;
+    tc.timeLeft = 20;
+    tc.nodes.forEach((n) => {
+      n.synced = false;
+    });
+    logEvent("Dual-Lane Timed Challenge started (20s).");
+    renderTimedChallenge();
+  }
+
+  function syncLaneNode(id) {
+    const tc = state.timedChallenge;
+    if (!tc.running || tc.completed) return;
+    const node = tc.nodes.find((n) => n.id === id);
+    if (!node || node.synced) return;
+    node.synced = true;
+    if (tc.nodes.every((n) => n.synced)) {
+      tc.completed = true;
+      tc.running = false;
+      logEvent(`Dual-Lane Timed Challenge COMPLETE with ${tc.timeLeft}s remaining!`, true);
+    }
+    renderTimedChallenge();
+  }
+
   function updateUI() {
     const deltaT = Math.max(0, state.tHot - state.tCold);
     const rInternal = state.junctions * RESISTANCE_PER_PAIR;
@@ -828,6 +895,7 @@
     renderEscape();
     renderPuzzleLevels();
     renderMovingTargets();
+    renderTimedChallenge();
   }
 
   el.activateBtn.addEventListener("click", () => {
@@ -905,6 +973,7 @@
   el.resetPuzzleBtn.addEventListener("click", resetPuzzle);
   el.activateT1Btn.addEventListener("click", () => activateMovingTarget(0));
   el.activateT2Btn.addEventListener("click", () => activateMovingTarget(1));
+  el.startTimedBtn.addEventListener("click", startTimedChallenge);
 
   // Smooth platform movement loop
   setInterval(() => {
@@ -955,6 +1024,15 @@
       changed = true;
     }
     if (changed) renderEmbers();
+    if (state.timedChallenge.running) {
+      state.timedChallenge.timeLeft -= 1;
+      if (state.timedChallenge.timeLeft <= 0) {
+        state.timedChallenge.timeLeft = 0;
+        state.timedChallenge.running = false;
+        logEvent("Dual-Lane Timed Challenge expired! Try again.");
+      }
+      renderTimedChallenge();
+    }
   }, 1000);
 
   logEvent("Magma Thermopile initialized in STANDBY.");
