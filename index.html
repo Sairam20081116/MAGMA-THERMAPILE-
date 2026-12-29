@@ -128,6 +128,30 @@
         </div>
         <ul class="event-log" id="eventLog" aria-live="polite"></ul>
       </section>
+
+      <!-- Phase 2: Cooling Embers -->
+      <section class="panel embers-panel" aria-labelledby="embersHeading">
+        <div class="panel-header">
+          <h2 id="embersHeading">Cooling Embers</h2>
+          <span class="mono-tag" id="emberBankTag">Thermal Bank: 0 TEU</span>
+        </div>
+        <p class="panel-hint">Collect cooling embers before they extinguish to store thermal energy (TEU).</p>
+        <div class="ember-field" id="emberField"></div>
+        <div class="panel-footer">
+          <button id="spawnEmberBtn" class="btn btn-secondary" type="button">
+            Scan for Embers
+          </button>
+        </div>
+      </section>
+
+      <!-- Phase 2: Thermal Doors -->
+      <section class="panel doors-panel" aria-labelledby="doorsHeading">
+        <div class="panel-header">
+          <h2 id="doorsHeading">Thermal Doors</h2>
+          <span class="mono-tag" id="doorsUnlockedTag">0 / 3 Unlocked</span>
+        </div>
+        <div class="doors-list" id="doorsList"></div>
+      </section>
     </main>
   </div>
 

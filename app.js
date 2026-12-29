@@ -8,6 +8,14 @@
     tCold: 45,
     junctions: 40,
     loadResistance: 12,
+    thermalBank: 0,
+    embers: [],
+    nextEmberId: 1,
+    doors: [
+      { id: "door-a", name: "Sector A: Magma Conduit", cost: 50, unlocked: false },
+      { id: "door-b", name: "Sector B: Coolant Valve", cost: 120, unlocked: false },
+      { id: "door-c", name: "Sector C: Core Vault", cost: 220, unlocked: false },
+    ],
   };
 
   const el = {
@@ -34,6 +42,11 @@
     powerVal: document.getElementById("powerVal"),
     rintVal: document.getElementById("rintVal"),
     eventLog: document.getElementById("eventLog"),
+    emberBankTag: document.getElementById("emberBankTag"),
+    emberField: document.getElementById("emberField"),
+    spawnEmberBtn: document.getElementById("spawnEmberBtn"),
+    doorsUnlockedTag: document.getElementById("doorsUnlockedTag"),
+    doorsList: document.getElementById("doorsList"),
   };
 
   function logEvent(message, isActiveEvent = false) {
@@ -55,6 +68,83 @@
       bar.className = "thermocouple-bar";
       el.thermocoupleBars.appendChild(bar);
     }
+  }
+
+  function renderEmbers() {
+    el.emberBankTag.textContent = `Thermal Bank: ${state.thermalBank} TEU`;
+    el.emberField.innerHTML = "";
+    if (state.embers.length === 0) {
+      const empty = document.createElement("span");
+      empty.className = "mono-tag";
+      empty.textContent = "No active embers. Click 'Scan for Embers' or wait for magma vents.";
+      el.emberField.appendChild(empty);
+      return;
+    }
+
+    state.embers.forEach((ember) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `ember-btn${ember.ttl <= 4 ? " cooling" : ""}`;
+      btn.innerHTML = `<span>🔥 +${ember.energy} TEU</span><span>${ember.ttl}s</span>`;
+      btn.addEventListener("click", () => collectEmber(ember.id));
+      el.emberField.appendChild(btn);
+    });
+  }
+
+  function renderDoors() {
+    const unlockedCount = state.doors.filter((d) => d.unlocked).length;
+    el.doorsUnlockedTag.textContent = `${unlockedCount} / ${state.doors.length} Unlocked`;
+    el.doorsList.innerHTML = "";
+
+    state.doors.forEach((door) => {
+      const card = document.createElement("div");
+      card.className = `door-card${door.unlocked ? " unlocked" : ""}`;
+
+      const info = document.createElement("div");
+      info.className = "door-info";
+      info.innerHTML = `<span class="door-name">${door.name}</span><span class="door-cost">${
+        door.unlocked ? "UNLOCKED" : `Requires ${door.cost} TEU`
+      }</span>`;
+
+      const actionBtn = document.createElement("button");
+      actionBtn.type = "button";
+      actionBtn.className = door.unlocked ? "btn btn-secondary" : "btn btn-primary";
+      actionBtn.textContent = door.unlocked ? "Open" : "Unlock";
+      actionBtn.disabled = door.unlocked || state.thermalBank < door.cost;
+      actionBtn.addEventListener("click", () => unlockDoor(door.id));
+
+      card.appendChild(info);
+      card.appendChild(actionBtn);
+      el.doorsList.appendChild(card);
+    });
+  }
+
+  function spawnEmber() {
+    if (state.embers.length >= 6) return;
+    const energy = 15 + Math.floor(Math.random() * 26); // 15–40 TEU
+    const ttl = 10; // seconds before cooling out
+    state.embers.push({ id: state.nextEmberId++, energy, ttl });
+    renderEmbers();
+  }
+
+  function collectEmber(id) {
+    const idx = state.embers.findIndex((e) => e.id === id);
+    if (idx === -1) return;
+    const [ember] = state.embers.splice(idx, 1);
+    state.thermalBank += ember.energy;
+    logEvent(`Collected cooling ember (+${ember.energy} TEU). Bank: ${state.thermalBank} TEU.`, true);
+    renderEmbers();
+    renderDoors();
+  }
+
+  function unlockDoor(doorId) {
+    const door = state.doors.find((d) => d.id === doorId);
+    if (!door || door.unlocked || state.thermalBank < door.cost) return;
+    state.thermalBank -= door.cost;
+    door.unlocked = true;
+    logEvent(`Unlocked ${door.name} (-${door.cost} TEU).`, true);
+    renderEmbers();
+    renderDoors();
   }
 
   function updateUI() {
@@ -87,6 +177,8 @@
     el.rintVal.textContent = `${rInternal.toFixed(2)} Ω`;
 
     renderThermocoupleBars();
+    renderEmbers();
+    renderDoors();
   }
 
   el.activateBtn.addEventListener("click", () => {
@@ -133,6 +225,30 @@
     state.loadResistance = Number(e.target.value);
     updateUI();
   });
+
+  el.spawnEmberBtn.addEventListener("click", () => {
+    spawnEmber();
+    logEvent("Scanned magma vents for cooling embers.");
+  });
+
+  // Periodic ember cooling & spawning
+  setInterval(() => {
+    let changed = false;
+    state.embers.forEach((e) => {
+      e.ttl -= 1;
+      changed = true;
+    });
+    const before = state.embers.length;
+    state.embers = state.embers.filter((e) => e.ttl > 0);
+    if (state.embers.length < before) {
+      logEvent("A cooling ember extinguished before collection.");
+    }
+    if (state.active && Math.random() < 0.35 && state.embers.length < 4) {
+      spawnEmber();
+      changed = true;
+    }
+    if (changed) renderEmbers();
+  }, 1000);
 
   logEvent("Magma Thermopile initialized in STANDBY.");
   updateUI();
