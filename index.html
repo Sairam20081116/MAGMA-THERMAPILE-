@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Magma Thermopile — Phase 1 Control</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <span class="status-dot" id="statusDot" aria-hidden="true"></span>
+        <div>
+          <h1>MAGMA THERMOPILE</h1>
+          <p class="subtitle">Phase 1 · Basic Controls &amp; Activation</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="state-badge" id="stateBadge">STANDBY</span>
+        <button id="activateBtn" class="btn btn-primary" type="button">
+          Activate Thermopile
+        </button>
+        <button id="resetBtn" class="btn btn-secondary" type="button">
+          Reset
+        </button>
+      </div>
+    </header>
+
+    <main class="dashboard-grid">
+      <!-- Left: Visual Core -->
+      <section class="panel visual-panel" aria-labelledby="visualHeading">
+        <div class="panel-header">
+          <h2 id="visualHeading">Thermopile Core</h2>
+          <span class="mono-tag" id="deltaTTag">ΔT: 0 °C</span>
+        </div>
+
+        <div class="core-diagram" id="coreDiagram">
+          <div class="zone hot-zone">
+            <span class="zone-label">MAGMA CHAMBER (HOT)</span>
+            <span class="zone-temp" id="hotZoneTemp">850 °C</span>
+          </div>
+
+          <div class="junction-stack" id="junctionStack" aria-hidden="true">
+            <div class="heat-flow-arrows" id="heatFlowArrows">
+              <span>▼</span><span>▼</span><span>▼</span>
+            </div>
+            <div class="thermocouple-bars" id="thermocoupleBars"></div>
+          </div>
+
+          <div class="zone cold-zone">
+            <span class="zone-label">COOLANT SINK (COLD)</span>
+            <span class="zone-temp" id="coldZoneTemp">45 °C</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Controls -->
+      <section class="panel controls-panel" aria-labelledby="controlsHeading">
+        <div class="panel-header">
+          <h2 id="controlsHeading">Basic Controls</h2>
+          <span class="mono-tag" id="controlsStatus">LOCKED (STANDBY)</span>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <label for="hotTempInput">Magma Heat Source (T<sub>hot</sub>)</label>
+            <span class="control-value" id="hotTempVal">850 °C</span>
+          </div>
+          <input id="hotTempInput" type="range" min="400" max="1200" step="10" value="850" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <label for="coldTempInput">Coolant Sink (T<sub>cold</sub>)</label>
+            <span class="control-value" id="coldTempVal">45 °C</span>
+          </div>
+          <input id="coldTempInput" type="range" min="15" max="200" step="5" value="45" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <label for="junctionsInput">Thermocouple Pairs (N)</label>
+            <span class="control-value" id="junctionsVal">40</span>
+          </div>
+          <input id="junctionsInput" type="range" min="10" max="120" step="5" value="40" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <label for="loadInput">Load Resistance (R<sub>load</sub>)</label>
+            <span class="control-value" id="loadVal">12 Ω</span>
+          </div>
+          <input id="loadInput" type="range" min="1" max="50" step="1" value="12" />
+        </div>
+      </section>
+
+      <!-- Bottom Left: Telemetry -->
+      <section class="panel telemetry-panel" aria-labelledby="telemetryHeading">
+        <div class="panel-header">
+          <h2 id="telemetryHeading">Electrical Telemetry</h2>
+          <span class="mono-tag">Seebeck S = 0.22 mV/°C</span>
+        </div>
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <span class="metric-label">Open-Circuit Voltage</span>
+            <span class="metric-value" id="vocVal">0.00 V</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Output Current</span>
+            <span class="metric-value" id="currentVal">0.00 A</span>
+          </div>
+          <div class="metric-card highlight">
+            <span class="metric-label">Power Output</span>
+            <span class="metric-value" id="powerVal">0.00 W</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Internal Resistance</span>
+            <span class="metric-value" id="rintVal">0.00 Ω</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bottom Right: Event Log -->
+      <section class="panel log-panel" aria-labelledby="logHeading">
+        <div class="panel-header">
+          <h2 id="logHeading">System Log</h2>
+        </div>
+        <ul class="event-log" id="eventLog" aria-live="polite"></ul>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

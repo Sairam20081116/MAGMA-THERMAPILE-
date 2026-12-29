@@ -1,0 +1,338 @@
+:root {
+  --bg: #0d1017;
+  --panel: #161b26;
+  --panel-border: #262e3f;
+  --text: #e6edf3;
+  --muted: #8b949e;
+  --magma: #ff5722;
+  --magma-glow: rgba(255, 87, 34, 0.35);
+  --coolant: #38bdf8;
+  --active: #22c55e;
+  --active-glow: rgba(34, 197, 94, 0.25);
+  --warn: #f59e0b;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  padding: 1.5rem;
+}
+
+.app-shell {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.top-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.brand h1 {
+  font-size: 1.2rem;
+  letter-spacing: 0.06em;
+}
+
+.subtitle {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.status-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--muted);
+  transition: background 0.25s, box-shadow 0.25s;
+}
+
+.status-dot.active {
+  background: var(--active);
+  box-shadow: 0 0 12px var(--active);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.state-badge {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  background: #21262d;
+  color: var(--muted);
+  border: 1px solid var(--panel-border);
+}
+
+.state-badge.active {
+  color: var(--active);
+  border-color: var(--active);
+  background: var(--active-glow);
+}
+
+.btn {
+  padding: 0.55rem 1rem;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: transform 0.1s, opacity 0.2s, background 0.2s;
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn-primary {
+  background: var(--magma);
+  color: #fff;
+}
+
+.btn-primary.active {
+  background: #dc2626;
+}
+
+.btn-secondary {
+  background: #21262d;
+  color: var(--text);
+  border-color: var(--panel-border);
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+@media (max-width: 820px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.panel-header h2 {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.mono-tag {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.core-diagram {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border-radius: 10px;
+  background: #0f131c;
+  border: 1px solid var(--panel-border);
+}
+
+.zone {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.9rem 1rem;
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.hot-zone {
+  background: linear-gradient(90deg, rgba(255, 87, 34, 0.25), rgba(255, 87, 34, 0.08));
+  border: 1px solid rgba(255, 87, 34, 0.45);
+  color: #ffab91;
+}
+
+.cold-zone {
+  background: linear-gradient(90deg, rgba(56, 189, 248, 0.2), rgba(56, 189, 248, 0.06));
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  color: #bae6fd;
+}
+
+.zone-label {
+  font-size: 0.78rem;
+  letter-spacing: 0.05em;
+}
+
+.zone-temp {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 1rem;
+}
+
+.junction-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0;
+}
+
+.heat-flow-arrows {
+  display: flex;
+  gap: 1.5rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  opacity: 0.35;
+}
+
+.core-diagram.active .heat-flow-arrows {
+  color: var(--magma);
+  opacity: 1;
+  animation: pulseFlow 1.2s infinite ease-in-out;
+}
+
+@keyframes pulseFlow {
+  0%, 100% { opacity: 0.4; transform: translateY(-2px); }
+  50% { opacity: 1; transform: translateY(2px); }
+}
+
+.thermocouple-bars {
+  display: flex;
+  gap: 4px;
+  width: 100%;
+  justify-content: center;
+  height: 36px;
+}
+
+.thermocouple-bar {
+  width: 8px;
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--magma), var(--coolant));
+  opacity: 0.35;
+  transition: opacity 0.25s;
+}
+
+.core-diagram.active .thermocouple-bar {
+  opacity: 0.95;
+}
+
+.control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.control-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+}
+
+.control-value {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--text);
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--magma);
+  cursor: pointer;
+}
+
+input[type="range"]:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.metric-card {
+  background: #0f131c;
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  padding: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.metric-card.highlight {
+  border-color: rgba(34, 197, 94, 0.45);
+}
+
+.metric-label {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.metric-value {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.event-log {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  max-height: 150px;
+  overflow-y: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.event-log li {
+  padding: 0.35rem 0.5rem;
+  background: #0f131c;
+  border-radius: 6px;
+  border-left: 3px solid var(--panel-border);
+}
+
+.event-log li.active-event {
+  border-left-color: var(--active);
+  color: var(--text);
+}
