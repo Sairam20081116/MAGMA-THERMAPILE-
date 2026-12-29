@@ -18,6 +18,12 @@
     ],
     basaltAngles: [90, 180, 270, 90],
     basaltConnected: false,
+    crossingIndex: 0,
+    vents: [
+      { id: 1, name: "Vent 1", phase: 0 },
+      { id: 2, name: "Vent 2", phase: 2 },
+      { id: 3, name: "Vent 3", phase: 4 },
+    ],
   };
 
   const el = {
@@ -56,6 +62,10 @@
     balanceBarFill: document.getElementById("balanceBarFill"),
     balancePowerTag: document.getElementById("balancePowerTag"),
     surfaceHintTag: document.getElementById("surfaceHintTag"),
+    crossingStatusTag: document.getElementById("crossingStatusTag"),
+    ventsTrack: document.getElementById("ventsTrack"),
+    crossVentBtn: document.getElementById("crossVentBtn"),
+    resetCrossingBtn: document.getElementById("resetCrossingBtn"),
   };
 
   function logEvent(message, isActiveEvent = false) {
@@ -229,6 +239,69 @@
     }
   }
 
+  function getVentStatus(phase) {
+    const step = phase % 6;
+    if (step < 3) return "SAFE";
+    if (step === 3) return "WARNING";
+    return "ERUPTING";
+  }
+
+  function renderVents() {
+    const clearedAll = state.crossingIndex >= state.vents.length;
+    el.crossingStatusTag.textContent = clearedAll
+      ? "ALL VENTS CLEARED"
+      : `ZONE ${state.crossingIndex} / ${state.vents.length}`;
+    el.crossVentBtn.disabled = clearedAll;
+
+    el.ventsTrack.innerHTML = "";
+    state.vents.forEach((vent, idx) => {
+      const status = getVentStatus(vent.phase);
+      const isCleared = idx < state.crossingIndex;
+      const isCurrent = idx === state.crossingIndex;
+
+      const card = document.createElement("div");
+      card.className = "vent-card";
+      if (isCleared) {
+        card.classList.add("cleared");
+      } else {
+        if (isCurrent) card.classList.add("current");
+        if (status === "WARNING") card.classList.add("warning");
+        if (status === "ERUPTING") card.classList.add("erupting");
+      }
+
+      card.innerHTML = `
+        <span class="vent-title">${vent.name} ${isCurrent ? "(NEXT)" : ""}</span>
+        <span class="vent-state">${isCleared ? "CLEARED" : status}</span>
+      `;
+      el.ventsTrack.appendChild(card);
+    });
+  }
+
+  function crossNextVent() {
+    if (state.crossingIndex >= state.vents.length) return;
+    const vent = state.vents[state.crossingIndex];
+    const status = getVentStatus(vent.phase);
+
+    if (status === "ERUPTING") {
+      state.crossingIndex = 0;
+      logEvent(`${vent.name} ERUPTING! Operator pushed back to Zone 0.`);
+    } else {
+      state.crossingIndex += 1;
+      if (state.crossingIndex >= state.vents.length) {
+        logEvent(`Crossed ${vent.name} safely. All volcanic vents cleared!`, true);
+      } else {
+        logEvent(`Crossed ${vent.name} during ${status} interval.`, true);
+      }
+    }
+    renderVents();
+  }
+
+  function resetCrossing() {
+    state.crossingIndex = 0;
+    logEvent("Volcanic vent crossing reset to Zone 0.");
+    renderVents();
+  }
+
   function updateUI() {
     const deltaT = Math.max(0, state.tHot - state.tCold);
     const rInternal = state.junctions * RESISTANCE_PER_PAIR;
@@ -264,6 +337,7 @@
     renderDoors();
     renderBasalt();
     renderSurfaceBalance(power);
+    renderVents();
   }
 
   el.activateBtn.addEventListener("click", () => {
@@ -317,10 +391,16 @@
   });
 
   el.shuffleBasaltBtn.addEventListener("click", shuffleBasalt);
+  el.crossVentBtn.addEventListener("click", crossNextVent);
+  el.resetCrossingBtn.addEventListener("click", resetCrossing);
 
-  // Periodic ember cooling & spawning
+  // Periodic ember cooling & spawning + volcanic vent cycling
   setInterval(() => {
     let changed = false;
+    state.vents.forEach((v) => {
+      v.phase += 1;
+    });
+    renderVents();
     state.embers.forEach((e) => {
       e.ttl -= 1;
       changed = true;

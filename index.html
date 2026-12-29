@@ -189,6 +189,26 @@
           <span class="mono-tag" id="surfaceHintTag">Adjust T_hot &amp; T_cold</span>
         </div>
       </section>
+
+      <!-- Phase 5: Volcanic Vent Crossing -->
+      <section class="panel vents-panel" aria-labelledby="ventsHeading">
+        <div class="panel-header">
+          <h2 id="ventsHeading">Volcanic Vent Crossing</h2>
+          <span class="mono-tag" id="crossingStatusTag">ZONE 0 / 3</span>
+        </div>
+        <p class="panel-hint">
+          Cross each volcanic vent during SAFE intervals. Crossing during ERUPTING resets your position.
+        </p>
+        <div class="vents-track" id="ventsTrack"></div>
+        <div class="panel-footer vents-actions">
+          <button id="crossVentBtn" class="btn btn-primary" type="button">
+            Cross Next Vent
+          </button>
+          <button id="resetCrossingBtn" class="btn btn-secondary" type="button">
+            Reset Crossing
+          </button>
+        </div>
+      </section>
     </main>
   </div>
 
