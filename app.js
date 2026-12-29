@@ -82,6 +82,11 @@
         { id: "B2", lane: "Lane B", synced: false },
       ],
     },
+    gears: [
+      { id: 1, name: "Gear 1", angle: 90, locked: false },
+      { id: 2, name: "Gear 2", angle: 180, locked: false },
+      { id: 3, name: "Gear 3", angle: 270, locked: false },
+    ],
   };
 
   const el = {
@@ -171,6 +176,8 @@
     timedBadge: document.getElementById("timedBadge"),
     dualLaneGrid: document.getElementById("dualLaneGrid"),
     startTimedBtn: document.getElementById("startTimedBtn"),
+    passageBadge: document.getElementById("passageBadge"),
+    gearsGrid: document.getElementById("gearsGrid"),
   };
 
   function logEvent(message, isActiveEvent = false) {
@@ -849,6 +856,48 @@
     renderTimedChallenge();
   }
 
+  function renderGears() {
+    const passageOpen = state.gears.every((g) => g.locked && g.angle === 0);
+    el.passageBadge.classList.toggle("active", passageOpen);
+    el.passageBadge.textContent = passageOpen ? "PASSAGE OPEN" : "PASSAGE BLOCKED";
+
+    el.gearsGrid.innerHTML = "";
+    state.gears.forEach((gear) => {
+      const aligned = gear.locked && gear.angle === 0;
+      const card = document.createElement("div");
+      card.className = `plate-card${aligned ? " matched" : ""}`;
+      card.innerHTML = `
+        <span class="door-name">${gear.name}</span>
+        <div class="plate-dial" style="transform: rotate(${gear.angle}deg)">
+          <div class="plate-marker"></div>
+        </div>
+        <span class="mono-tag">${gear.angle}° (Target 0°)</span>
+      `;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = gear.locked ? "btn btn-secondary" : "btn btn-primary";
+      btn.textContent = gear.locked ? "Unlock" : "Lock";
+      btn.addEventListener("click", () => toggleGearLock(gear.id));
+      card.appendChild(btn);
+      el.gearsGrid.appendChild(card);
+    });
+  }
+
+  function toggleGearLock(id) {
+    const gear = state.gears.find((g) => g.id === id);
+    if (!gear) return;
+    gear.locked = !gear.locked;
+    if (gear.locked && gear.angle === 0) {
+      logEvent(`${gear.name} locked at 0°!`, true);
+    } else if (gear.locked) {
+      logEvent(`${gear.name} locked at ${gear.angle}° (needs 0°).`);
+    }
+    if (state.gears.every((g) => g.locked && g.angle === 0)) {
+      logEvent("All volcanic gears aligned! Safe passage OPEN!", true);
+    }
+    renderGears();
+  }
+
   function updateUI() {
     const deltaT = Math.max(0, state.tHot - state.tCold);
     const rInternal = state.junctions * RESISTANCE_PER_PAIR;
@@ -896,6 +945,7 @@
     renderPuzzleLevels();
     renderMovingTargets();
     renderTimedChallenge();
+    renderGears();
   }
 
   el.activateBtn.addEventListener("click", () => {
@@ -1033,6 +1083,12 @@
       }
       renderTimedChallenge();
     }
+    state.gears.forEach((g) => {
+      if (!g.locked) {
+        g.angle = (g.angle + 90) % 360;
+      }
+    });
+    renderGears();
   }, 1000);
 
   logEvent("Magma Thermopile initialized in STANDBY.");

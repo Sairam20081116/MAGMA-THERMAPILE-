@@ -938,3 +938,7 @@ input[type="range"]:disabled {
 .timed-panel {
   grid-column: 1 / -1;
 }
+
+.gears-panel {
+  grid-column: 1 / -1;
+}
