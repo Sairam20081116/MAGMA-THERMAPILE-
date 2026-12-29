@@ -48,6 +48,10 @@
       { id: "sub-2", name: "Coolant Pump", cost: 45, powered: false },
       { id: "sub-3", name: "Vent Shielding", cost: 60, powered: false },
     ],
+    pathways: [
+      { id: "path-n", name: "North Magma Ridge", mechanism: "Magma Sluice", explored: false, active: false },
+      { id: "path-s", name: "South Obsidian Tunnel", mechanism: "Thermal Relay", explored: false, active: false },
+    ],
   };
 
   const el = {
@@ -113,6 +117,8 @@
     switchesGrid: document.getElementById("switchesGrid"),
     allocationBankTag: document.getElementById("allocationBankTag"),
     allocationGrid: document.getElementById("allocationGrid"),
+    pathwaysStatusTag: document.getElementById("pathwaysStatusTag"),
+    pathwaysGrid: document.getElementById("pathwaysGrid"),
   };
 
   function logEvent(message, isActiveEvent = false) {
@@ -544,6 +550,57 @@
     updateUI();
   }
 
+  function renderPathways() {
+    const activeCount = state.pathways.filter((p) => p.active).length;
+    el.pathwaysStatusTag.textContent =
+      activeCount === state.pathways.length
+        ? "BOTH MECHANISMS ACTIVE"
+        : `${activeCount} / ${state.pathways.length} MECHANISMS ACTIVE`;
+
+    el.pathwaysGrid.innerHTML = "";
+    state.pathways.forEach((p) => {
+      const card = document.createElement("div");
+      card.className = `dual-card${p.active ? " active" : ""}`;
+      const stateLabel = p.active
+        ? `${p.mechanism}: ACTIVE`
+        : p.explored
+          ? `${p.mechanism} located (Ready)`
+          : "Unexplored pathway";
+
+      card.innerHTML = `
+        <span class="door-name">${p.name}</span>
+        <span class="mono-tag">${stateLabel}</span>
+      `;
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = p.explored && !p.active ? "btn btn-primary" : "btn btn-secondary";
+      btn.textContent = p.active
+        ? "Mechanism Active"
+        : p.explored
+          ? `Activate ${p.mechanism}`
+          : "Explore Pathway";
+      btn.disabled = p.active;
+      btn.addEventListener("click", () => handlePathwayAction(p.id));
+
+      card.appendChild(btn);
+      el.pathwaysGrid.appendChild(card);
+    });
+  }
+
+  function handlePathwayAction(id) {
+    const p = state.pathways.find((item) => item.id === id);
+    if (!p || p.active) return;
+    if (!p.explored) {
+      p.explored = true;
+      logEvent(`Explored ${p.name} and discovered ${p.mechanism}.`);
+    } else {
+      p.active = true;
+      logEvent(`Activated ${p.mechanism} in ${p.name}!`, true);
+    }
+    renderPathways();
+  }
+
   function updateUI() {
     const deltaT = Math.max(0, state.tHot - state.tCold);
     const rInternal = state.junctions * RESISTANCE_PER_PAIR;
@@ -585,6 +642,7 @@
     renderFogTargets();
     renderSwitches();
     renderAllocation();
+    renderPathways();
   }
 
   el.activateBtn.addEventListener("click", () => {
