@@ -866,3 +866,16 @@ input[type="range"]:disabled {
 .escape-panel {
   grid-column: 1 / -1;
 }
+
+.puzzle-panel {
+  grid-column: 1 / -1;
+}
+
+.select-input {
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  background: #0f131c;
+  border: 1px solid var(--panel-border);
+  color: var(--text);
+  font-size: 0.85rem;
+}

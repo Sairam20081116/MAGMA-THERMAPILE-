@@ -61,6 +61,12 @@
     pressure: 180,
     chamberTemp: 700,
     escaped: false,
+    puzzleLevels: [
+      { name: "Lower Basalt", energy: 75, target: 30 },
+      { name: "Mid Basalt", energy: 30, target: 45 },
+      { name: "Upper Basalt", energy: 30, target: 60 },
+    ],
+    puzzleSolved: false,
   };
 
   const el = {
@@ -136,6 +142,12 @@
     pressureVal: document.getElementById("pressureVal"),
     chamberTempVal: document.getElementById("chamberTempVal"),
     escapeBtn: document.getElementById("escapeBtn"),
+    puzzleBadge: document.getElementById("puzzleBadge"),
+    puzzleLevelsGrid: document.getElementById("puzzleLevelsGrid"),
+    transferFromSelect: document.getElementById("transferFromSelect"),
+    transferToSelect: document.getElementById("transferToSelect"),
+    transferEnergyBtn: document.getElementById("transferEnergyBtn"),
+    resetPuzzleBtn: document.getElementById("resetPuzzleBtn"),
   };
 
   function logEvent(message, isActiveEvent = false) {
@@ -684,6 +696,57 @@
     renderEscape();
   }
 
+  function renderPuzzleLevels() {
+    const solved = state.puzzleLevels.every((lvl) => lvl.energy === lvl.target);
+    if (solved && !state.puzzleSolved) {
+      state.puzzleSolved = true;
+      logEvent("Multi-level basalt puzzle SOLVED!", true);
+    }
+
+    el.puzzleBadge.classList.toggle("active", solved);
+    el.puzzleBadge.textContent = solved ? "PUZZLE SOLVED" : "UNSOLVED";
+    el.puzzleLevelsGrid.innerHTML = "";
+
+    state.puzzleLevels.forEach((lvl) => {
+      const matched = lvl.energy === lvl.target;
+      const card = document.createElement("div");
+      card.className = `alloc-card${matched ? " online" : ""}`;
+      card.innerHTML = `
+        <span class="door-name">${lvl.name}</span>
+        <span class="mono-tag">${lvl.energy} TEU / Target ${lvl.target} TEU</span>
+      `;
+      el.puzzleLevelsGrid.appendChild(card);
+    });
+  }
+
+  function transferBasaltEnergy() {
+    const fromIdx = Number(el.transferFromSelect.value);
+    const toIdx = Number(el.transferToSelect.value);
+    if (fromIdx === toIdx) {
+      logEvent("Select two different basalt levels to transfer energy.");
+      return;
+    }
+    const source = state.puzzleLevels[fromIdx];
+    const target = state.puzzleLevels[toIdx];
+    if (source.energy < 15) {
+      logEvent(`${source.name} has insufficient energy to transfer 15 TEU.`);
+      return;
+    }
+    source.energy -= 15;
+    target.energy += 15;
+    logEvent(`Transferred 15 TEU from ${source.name} to ${target.name}.`);
+    renderPuzzleLevels();
+  }
+
+  function resetPuzzle() {
+    state.puzzleLevels[0].energy = 75;
+    state.puzzleLevels[1].energy = 30;
+    state.puzzleLevels[2].energy = 30;
+    state.puzzleSolved = false;
+    logEvent("Multi-level basalt puzzle reset.");
+    renderPuzzleLevels();
+  }
+
   function updateUI() {
     const deltaT = Math.max(0, state.tHot - state.tCold);
     const rInternal = state.junctions * RESISTANCE_PER_PAIR;
@@ -728,6 +791,7 @@
     renderPathways();
     renderPlates();
     renderEscape();
+    renderPuzzleLevels();
   }
 
   el.activateBtn.addEventListener("click", () => {
@@ -801,6 +865,8 @@
     renderEscape();
   });
   el.escapeBtn.addEventListener("click", escapeChamber);
+  el.transferEnergyBtn.addEventListener("click", transferBasaltEnergy);
+  el.resetPuzzleBtn.addEventListener("click", resetPuzzle);
 
   // Smooth platform movement loop
   setInterval(() => {

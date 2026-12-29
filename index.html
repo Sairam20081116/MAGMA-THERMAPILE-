@@ -364,6 +364,32 @@
           </button>
         </div>
       </section>
+
+      <!-- Phase 14: Multi-Level Basalt Energy Transfer -->
+      <section class="panel puzzle-panel" aria-labelledby="puzzleHeading">
+        <div class="panel-header">
+          <h2 id="puzzleHeading">Multi-Level Basalt Energy Transfer</h2>
+          <span class="state-badge" id="puzzleBadge">UNSOLVED</span>
+        </div>
+        <p class="panel-hint">
+          Transfer 15 TEU between basalt platforms until Lower = 30, Mid = 45, and Upper = 60 TEU.
+        </p>
+        <div class="allocation-grid" id="puzzleLevelsGrid"></div>
+        <div class="panel-footer vents-actions">
+          <select id="transferFromSelect" class="select-input" aria-label="Source platform">
+            <option value="0">From: Lower Basalt</option>
+            <option value="1">From: Mid Basalt</option>
+            <option value="2">From: Upper Basalt</option>
+          </select>
+          <select id="transferToSelect" class="select-input" aria-label="Target platform">
+            <option value="1">To: Mid Basalt</option>
+            <option value="2">To: Upper Basalt</option>
+            <option value="0">To: Lower Basalt</option>
+          </select>
+          <button id="transferEnergyBtn" class="btn btn-primary" type="button">Transfer 15 TEU</button>
+          <button id="resetPuzzleBtn" class="btn btn-secondary" type="button">Reset Puzzle</button>
+        </div>
+      </section>
     </main>
   </div>
 
