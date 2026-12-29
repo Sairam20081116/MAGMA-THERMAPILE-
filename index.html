@@ -390,6 +390,30 @@
           <button id="resetPuzzleBtn" class="btn btn-secondary" type="button">Reset Puzzle</button>
         </div>
       </section>
+
+      <!-- Phase 15: Moving Hidden Targets & Thick Volcanic Fog -->
+      <section class="panel moving-targets-panel" aria-labelledby="movingTargetsHeading">
+        <div class="panel-header">
+          <h2 id="movingTargetsHeading">Moving Hidden Targets &amp; Thick Fog</h2>
+          <span class="mono-tag" id="movingTargetsTag">0 / 2 ACTIVE</span>
+        </div>
+        <p class="panel-hint">
+          Activate each moving target when it is outside the thick volcanic fog zone (40%–70%).
+        </p>
+        <div class="lava-gap thick-fog-arena">
+          <div class="thick-fog-band" aria-hidden="true">THICK FOG</div>
+          <div class="platform-lane">
+            <div class="moving-target" id="movingTarget1">T1</div>
+          </div>
+          <div class="platform-lane">
+            <div class="moving-target" id="movingTarget2">T2</div>
+          </div>
+        </div>
+        <div class="panel-footer vents-actions">
+          <button id="activateT1Btn" class="btn btn-primary" type="button">Activate T1</button>
+          <button id="activateT2Btn" class="btn btn-primary" type="button">Activate T2</button>
+        </div>
+      </section>
     </main>
   </div>
 

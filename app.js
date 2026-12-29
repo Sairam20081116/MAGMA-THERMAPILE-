@@ -67,6 +67,10 @@
       { name: "Upper Basalt", energy: 30, target: 60 },
     ],
     puzzleSolved: false,
+    movingTargets: [
+      { pos: 15, dir: 1, speed: 4, active: false },
+      { pos: 85, dir: -1, speed: 5, active: false },
+    ],
   };
 
   const el = {
@@ -148,6 +152,11 @@
     transferToSelect: document.getElementById("transferToSelect"),
     transferEnergyBtn: document.getElementById("transferEnergyBtn"),
     resetPuzzleBtn: document.getElementById("resetPuzzleBtn"),
+    movingTargetsTag: document.getElementById("movingTargetsTag"),
+    movingTarget1: document.getElementById("movingTarget1"),
+    movingTarget2: document.getElementById("movingTarget2"),
+    activateT1Btn: document.getElementById("activateT1Btn"),
+    activateT2Btn: document.getElementById("activateT2Btn"),
   };
 
   function logEvent(message, isActiveEvent = false) {
@@ -747,6 +756,32 @@
     renderPuzzleLevels();
   }
 
+  function renderMovingTargets() {
+    const [t1, t2] = state.movingTargets;
+    const activeCount = (t1.active ? 1 : 0) + (t2.active ? 1 : 0);
+    el.movingTargetsTag.textContent =
+      activeCount === 2 ? "ALL MOVING TARGETS ACTIVE" : `${activeCount} / 2 ACTIVE`;
+
+    el.movingTarget1.style.left = `${t1.pos}%`;
+    el.movingTarget2.style.left = `${t2.pos}%`;
+    el.movingTarget1.classList.toggle("active", t1.active);
+    el.movingTarget2.classList.toggle("active", t2.active);
+    el.activateT1Btn.disabled = t1.active;
+    el.activateT2Btn.disabled = t2.active;
+  }
+
+  function activateMovingTarget(index) {
+    const target = state.movingTargets[index];
+    if (!target || target.active) return;
+    if (target.pos >= 40 && target.pos <= 70) {
+      logEvent(`Target T${index + 1} obscured by thick volcanic fog! Wait until it clears.`);
+      return;
+    }
+    target.active = true;
+    logEvent(`Moving Target T${index + 1} ACTIVATED!`, true);
+    renderMovingTargets();
+  }
+
   function updateUI() {
     const deltaT = Math.max(0, state.tHot - state.tCold);
     const rInternal = state.junctions * RESISTANCE_PER_PAIR;
@@ -792,6 +827,7 @@
     renderPlates();
     renderEscape();
     renderPuzzleLevels();
+    renderMovingTargets();
   }
 
   el.activateBtn.addEventListener("click", () => {
@@ -867,6 +903,8 @@
   el.escapeBtn.addEventListener("click", escapeChamber);
   el.transferEnergyBtn.addEventListener("click", transferBasaltEnergy);
   el.resetPuzzleBtn.addEventListener("click", resetPuzzle);
+  el.activateT1Btn.addEventListener("click", () => activateMovingTarget(0));
+  el.activateT2Btn.addEventListener("click", () => activateMovingTarget(1));
 
   // Smooth platform movement loop
   setInterval(() => {
@@ -882,6 +920,18 @@
       }
     });
     renderPlatforms();
+    state.movingTargets.forEach((t) => {
+      if (t.active) return;
+      t.pos += t.dir * t.speed;
+      if (t.pos >= 92) {
+        t.pos = 92;
+        t.dir = -1;
+      } else if (t.pos <= 8) {
+        t.pos = 8;
+        t.dir = 1;
+      }
+    });
+    renderMovingTargets();
   }, 100);
 
   // Periodic ember cooling & spawning + volcanic vent cycling
