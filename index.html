@@ -264,6 +264,26 @@
           <button id="crossLavaBtn" class="btn btn-primary" type="button">Cross Lava Gap</button>
         </div>
       </section>
+
+      <!-- Phase 8: Drifting Fog & Hidden Thermal Targets -->
+      <section class="panel fog-panel" aria-labelledby="fogHeading">
+        <div class="panel-header">
+          <h2 id="fogHeading">Drifting Fog &amp; Thermal Targets</h2>
+          <span class="mono-tag" id="targetsStatusTag">0 / 3 TARGETS ACTIVE</span>
+        </div>
+        <p class="panel-hint">
+          Pulse the thermal scanner to part the drifting fog, then click hidden thermal targets to activate them.
+        </p>
+        <div class="fog-sector" id="fogSector">
+          <div class="fog-layer" id="fogLayer" aria-hidden="true"></div>
+          <div class="target-grid" id="targetGrid"></div>
+        </div>
+        <div class="panel-footer">
+          <button id="pulseScannerBtn" class="btn btn-secondary" type="button">
+            Pulse Thermal Scanner (3s)
+          </button>
+        </div>
+      </section>
     </main>
   </div>
 

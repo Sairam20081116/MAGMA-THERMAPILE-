@@ -30,6 +30,17 @@
       { pos: 80, dir: -1, speed: 4.5, held: false },
     ],
     lavaCleared: false,
+    fogScanned: false,
+    fogNodes: [
+      { id: 0, hasTarget: false, activated: false },
+      { id: 1, hasTarget: true, activated: false },
+      { id: 2, hasTarget: false, activated: false },
+      { id: 3, hasTarget: false, activated: false },
+      { id: 4, hasTarget: true, activated: false },
+      { id: 5, hasTarget: false, activated: false },
+      { id: 6, hasTarget: true, activated: false },
+      { id: 7, hasTarget: false, activated: false },
+    ],
   };
 
   const el = {
@@ -87,6 +98,10 @@
     holdP1Btn: document.getElementById("holdP1Btn"),
     holdP2Btn: document.getElementById("holdP2Btn"),
     crossLavaBtn: document.getElementById("crossLavaBtn"),
+    targetsStatusTag: document.getElementById("targetsStatusTag"),
+    fogSector: document.getElementById("fogSector"),
+    targetGrid: document.getElementById("targetGrid"),
+    pulseScannerBtn: document.getElementById("pulseScannerBtn"),
   };
 
   function logEvent(message, isActiveEvent = false) {
@@ -388,6 +403,58 @@
     renderPlatforms();
   }
 
+  function renderFogTargets() {
+    const totalTargets = state.fogNodes.filter((n) => n.hasTarget).length;
+    const activeTargets = state.fogNodes.filter((n) => n.activated).length;
+    el.targetsStatusTag.textContent =
+      activeTargets === totalTargets
+        ? "ALL TARGETS ACTIVE"
+        : `${activeTargets} / ${totalTargets} TARGETS ACTIVE`;
+
+    el.fogSector.classList.toggle("scanned", state.fogScanned);
+    el.targetGrid.innerHTML = "";
+
+    state.fogNodes.forEach((node) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "target-node";
+      if (node.activated) {
+        btn.classList.add("activated");
+        btn.textContent = "TARGET ACTIVE";
+      } else if (state.fogScanned && node.hasTarget) {
+        btn.classList.add("has-target");
+        btn.textContent = "HEAT SIGNAL";
+      } else {
+        btn.textContent = `SECTOR ${node.id + 1}`;
+      }
+      btn.addEventListener("click", () => activateFogNode(node.id));
+      el.targetGrid.appendChild(btn);
+    });
+  }
+
+  function pulseScanner() {
+    if (state.fogScanned) return;
+    state.fogScanned = true;
+    logEvent("Thermal scanner pulsed: drifting fog cleared for 3 seconds.");
+    renderFogTargets();
+    setTimeout(() => {
+      state.fogScanned = false;
+      renderFogTargets();
+    }, 3000);
+  }
+
+  function activateFogNode(id) {
+    const node = state.fogNodes.find((n) => n.id === id);
+    if (!node || node.activated) return;
+    if (!node.hasTarget) {
+      logEvent(`Sector ${id + 1}: no thermal target detected.`);
+      return;
+    }
+    node.activated = true;
+    logEvent(`Hidden thermal target in Sector ${id + 1} ACTIVATED!`, true);
+    renderFogTargets();
+  }
+
   function updateUI() {
     const deltaT = Math.max(0, state.tHot - state.tCold);
     const rInternal = state.junctions * RESISTANCE_PER_PAIR;
@@ -426,6 +493,7 @@
     renderVents();
     renderDualThermopiles(power);
     renderPlatforms();
+    renderFogTargets();
   }
 
   el.activateBtn.addEventListener("click", () => {
@@ -489,6 +557,7 @@
   el.holdP1Btn.addEventListener("click", () => toggleHoldPlatform(0));
   el.holdP2Btn.addEventListener("click", () => toggleHoldPlatform(1));
   el.crossLavaBtn.addEventListener("click", crossLavaGap);
+  el.pulseScannerBtn.addEventListener("click", pulseScanner);
 
   // Smooth platform movement loop
   setInterval(() => {
