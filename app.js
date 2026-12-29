@@ -43,6 +43,11 @@
     ],
     switchSequence: ["SW-2", "SW-4", "SW-1", "SW-3"],
     switchProgress: 0,
+    subsystems: [
+      { id: "sub-1", name: "Core Stabilizer", cost: 30, powered: false },
+      { id: "sub-2", name: "Coolant Pump", cost: 45, powered: false },
+      { id: "sub-3", name: "Vent Shielding", cost: 60, powered: false },
+    ],
   };
 
   const el = {
@@ -106,6 +111,8 @@
     pulseScannerBtn: document.getElementById("pulseScannerBtn"),
     sequenceStatusTag: document.getElementById("sequenceStatusTag"),
     switchesGrid: document.getElementById("switchesGrid"),
+    allocationBankTag: document.getElementById("allocationBankTag"),
+    allocationGrid: document.getElementById("allocationGrid"),
   };
 
   function logEvent(message, isActiveEvent = false) {
@@ -498,6 +505,45 @@
     renderSwitches();
   }
 
+  function renderAllocation() {
+    el.allocationBankTag.textContent = `Available: ${state.thermalBank} TEU`;
+    el.allocationGrid.innerHTML = "";
+
+    state.subsystems.forEach((sub) => {
+      const card = document.createElement("div");
+      card.className = `alloc-card${sub.powered ? " online" : ""}`;
+      card.innerHTML = `
+        <span class="door-name">${sub.name}</span>
+        <span class="mono-tag">${sub.powered ? "ONLINE" : `Requires ${sub.cost} TEU`}</span>
+      `;
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = sub.powered ? "btn btn-secondary" : "btn btn-primary";
+      btn.textContent = sub.powered ? `Reclaim (+${sub.cost} TEU)` : `Allocate (${sub.cost} TEU)`;
+      btn.disabled = !sub.powered && state.thermalBank < sub.cost;
+      btn.addEventListener("click", () => toggleSubsystem(sub.id));
+
+      card.appendChild(btn);
+      el.allocationGrid.appendChild(card);
+    });
+  }
+
+  function toggleSubsystem(id) {
+    const sub = state.subsystems.find((s) => s.id === id);
+    if (!sub) return;
+    if (sub.powered) {
+      sub.powered = false;
+      state.thermalBank += sub.cost;
+      logEvent(`Reclaimed ${sub.cost} TEU from ${sub.name}.`);
+    } else if (state.thermalBank >= sub.cost) {
+      state.thermalBank -= sub.cost;
+      sub.powered = true;
+      logEvent(`Allocated ${sub.cost} TEU to ${sub.name} (ONLINE).`, true);
+    }
+    updateUI();
+  }
+
   function updateUI() {
     const deltaT = Math.max(0, state.tHot - state.tCold);
     const rInternal = state.junctions * RESISTANCE_PER_PAIR;
@@ -538,6 +584,7 @@
     renderPlatforms();
     renderFogTargets();
     renderSwitches();
+    renderAllocation();
   }
 
   el.activateBtn.addEventListener("click", () => {
