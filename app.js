@@ -52,6 +52,10 @@
     basaltStatusTag: document.getElementById("basaltStatusTag"),
     basaltGrid: document.getElementById("basaltGrid"),
     shuffleBasaltBtn: document.getElementById("shuffleBasaltBtn"),
+    balanceStatusTag: document.getElementById("balanceStatusTag"),
+    balanceBarFill: document.getElementById("balanceBarFill"),
+    balancePowerTag: document.getElementById("balancePowerTag"),
+    surfaceHintTag: document.getElementById("surfaceHintTag"),
   };
 
   function logEvent(message, isActiveEvent = false) {
@@ -192,6 +196,39 @@
     updateUI();
   }
 
+  function renderSurfaceBalance(power) {
+    const TARGET_POWER = 10.0;
+    const hotOk = state.tHot >= 750 && state.tHot <= 1050;
+    const coldOk = state.tCold >= 15 && state.tCold <= 90;
+    const powerOk = power >= TARGET_POWER;
+    const isBalanced = state.active && hotOk && coldOk && powerOk;
+
+    const pct = Math.min(100, (power / TARGET_POWER) * 100);
+    el.balanceBarFill.style.width = `${pct.toFixed(1)}%`;
+    el.balanceBarFill.classList.toggle("balanced", isBalanced);
+    el.balancePowerTag.textContent = `${power.toFixed(2)} W / ${TARGET_POWER.toFixed(2)} W`;
+
+    if (isBalanced) {
+      el.balanceStatusTag.textContent = "BALANCED";
+      el.surfaceHintTag.textContent = "Optimal thermal gradient achieved";
+    } else if (!state.active) {
+      el.balanceStatusTag.textContent = "STANDBY";
+      el.surfaceHintTag.textContent = "Activate thermopile to generate power";
+    } else if (state.tHot > 1050) {
+      el.balanceStatusTag.textContent = "OVERHEAT";
+      el.surfaceHintTag.textContent = "Lower T_hot below 1050 °C";
+    } else if (state.tHot < 750) {
+      el.balanceStatusTag.textContent = "LOW HEAT";
+      el.surfaceHintTag.textContent = "Raise T_hot to at least 750 °C";
+    } else if (state.tCold > 90) {
+      el.balanceStatusTag.textContent = "COOLANT HOT";
+      el.surfaceHintTag.textContent = "Lower T_cold to 90 °C or below";
+    } else {
+      el.balanceStatusTag.textContent = "CHARGING";
+      el.surfaceHintTag.textContent = "Increase N, ΔT, or align basalt blocks to reach 10.00 W";
+    }
+  }
+
   function updateUI() {
     const deltaT = Math.max(0, state.tHot - state.tCold);
     const rInternal = state.junctions * RESISTANCE_PER_PAIR;
@@ -226,6 +263,7 @@
     renderEmbers();
     renderDoors();
     renderBasalt();
+    renderSurfaceBalance(power);
   }
 
   el.activateBtn.addEventListener("click", () => {
