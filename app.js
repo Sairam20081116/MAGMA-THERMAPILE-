@@ -52,6 +52,12 @@
       { id: "path-n", name: "North Magma Ridge", mechanism: "Magma Sluice", explored: false, active: false },
       { id: "path-s", name: "South Obsidian Tunnel", mechanism: "Thermal Relay", explored: false, active: false },
     ],
+    plates: [
+      { id: "plate-a", name: "Plate A", angle: 0, target: 90 },
+      { id: "plate-b", name: "Plate B", angle: 90, target: 180 },
+      { id: "plate-c", name: "Plate C", angle: 180, target: 270 },
+    ],
+    exitUnlocked: false,
   };
 
   const el = {
@@ -119,6 +125,8 @@
     allocationGrid: document.getElementById("allocationGrid"),
     pathwaysStatusTag: document.getElementById("pathwaysStatusTag"),
     pathwaysGrid: document.getElementById("pathwaysGrid"),
+    exitBadge: document.getElementById("exitBadge"),
+    platesGrid: document.getElementById("platesGrid"),
   };
 
   function logEvent(message, isActiveEvent = false) {
@@ -601,6 +609,44 @@
     renderPathways();
   }
 
+  function renderPlates() {
+    const allMatched = state.plates.every((p) => p.angle === p.target);
+    if (allMatched && !state.exitUnlocked) {
+      state.exitUnlocked = true;
+      logEvent("All thermopile plates aligned! EXIT UNLOCKED!", true);
+    } else if (!allMatched && state.exitUnlocked) {
+      state.exitUnlocked = false;
+      logEvent("Thermopile plate misaligned. Exit locked.");
+    }
+
+    el.exitBadge.classList.toggle("active", state.exitUnlocked);
+    el.exitBadge.textContent = state.exitUnlocked ? "EXIT UNLOCKED" : "EXIT LOCKED";
+    el.platesGrid.innerHTML = "";
+
+    state.plates.forEach((plate) => {
+      const matched = plate.angle === plate.target;
+      const card = document.createElement("div");
+      card.className = `plate-card${matched ? " matched" : ""}`;
+      card.innerHTML = `
+        <span class="door-name">${plate.name}</span>
+        <div class="plate-dial" style="transform: rotate(${plate.angle}deg)" role="button" tabindex="0" aria-label="Rotate ${plate.name}">
+          <div class="plate-marker"></div>
+        </div>
+        <span class="mono-tag">${plate.angle}° / Target ${plate.target}°</span>
+      `;
+      const dial = card.querySelector(".plate-dial");
+      dial.addEventListener("click", () => rotatePlate(plate.id));
+      el.platesGrid.appendChild(card);
+    });
+  }
+
+  function rotatePlate(id) {
+    const plate = state.plates.find((p) => p.id === id);
+    if (!plate) return;
+    plate.angle = (plate.angle + 90) % 360;
+    renderPlates();
+  }
+
   function updateUI() {
     const deltaT = Math.max(0, state.tHot - state.tCold);
     const rInternal = state.junctions * RESISTANCE_PER_PAIR;
@@ -643,6 +689,7 @@
     renderSwitches();
     renderAllocation();
     renderPathways();
+    renderPlates();
   }
 
   el.activateBtn.addEventListener("click", () => {

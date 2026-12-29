@@ -802,3 +802,63 @@ input[type="range"]:disabled {
 .pathways-panel {
   grid-column: 1 / -1;
 }
+
+.plates-panel {
+  grid-column: 1 / -1;
+}
+
+.plates-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+@media (max-width: 640px) {
+  .plates-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.plate-card {
+  padding: 0.9rem;
+  border-radius: 8px;
+  background: #0f131c;
+  border: 1px solid var(--panel-border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.plate-card.matched {
+  border-color: rgba(34, 197, 94, 0.55);
+  background: rgba(34, 197, 94, 0.08);
+}
+
+.plate-dial {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 2px solid var(--magma);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 6px;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s;
+}
+
+.plate-card.matched .plate-dial {
+  border-color: var(--active);
+}
+
+.plate-marker {
+  width: 6px;
+  height: 16px;
+  border-radius: 3px;
+  background: var(--magma);
+}
+
+.plate-card.matched .plate-marker {
+  background: var(--active);
+}
