@@ -332,6 +332,38 @@
         </p>
         <div class="plates-grid" id="platesGrid"></div>
       </section>
+
+      <!-- Phase 13: Chamber Escape -->
+      <section class="panel escape-panel" aria-labelledby="escapeHeading">
+        <div class="panel-header">
+          <h2 id="escapeHeading">Chamber Escape: Pressure &amp; Temperature</h2>
+          <span class="state-badge" id="escapeBadge">UNSTABLE</span>
+        </div>
+        <p class="panel-hint">
+          Balance Volcanic Pressure (110–150 kPa) and Chamber Temperature (450–600 °C) to escape the chamber.
+        </p>
+        <div class="dual-grid">
+          <div class="control-group">
+            <div class="control-label">
+              <label for="pressureInput">Volcanic Pressure</label>
+              <span class="control-value" id="pressureVal">180 kPa</span>
+            </div>
+            <input id="pressureInput" type="range" min="50" max="250" step="5" value="180" />
+          </div>
+          <div class="control-group">
+            <div class="control-label">
+              <label for="chamberTempInput">Chamber Temperature</label>
+              <span class="control-value" id="chamberTempVal">700 °C</span>
+            </div>
+            <input id="chamberTempInput" type="range" min="200" max="900" step="10" value="700" />
+          </div>
+        </div>
+        <div class="panel-footer">
+          <button id="escapeBtn" class="btn btn-primary" type="button" disabled>
+            Escape Chamber
+          </button>
+        </div>
+      </section>
     </main>
   </div>
 

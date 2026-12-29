@@ -58,6 +58,9 @@
       { id: "plate-c", name: "Plate C", angle: 180, target: 270 },
     ],
     exitUnlocked: false,
+    pressure: 180,
+    chamberTemp: 700,
+    escaped: false,
   };
 
   const el = {
@@ -127,6 +130,12 @@
     pathwaysGrid: document.getElementById("pathwaysGrid"),
     exitBadge: document.getElementById("exitBadge"),
     platesGrid: document.getElementById("platesGrid"),
+    escapeBadge: document.getElementById("escapeBadge"),
+    pressureInput: document.getElementById("pressureInput"),
+    chamberTempInput: document.getElementById("chamberTempInput"),
+    pressureVal: document.getElementById("pressureVal"),
+    chamberTempVal: document.getElementById("chamberTempVal"),
+    escapeBtn: document.getElementById("escapeBtn"),
   };
 
   function logEvent(message, isActiveEvent = false) {
@@ -647,6 +656,34 @@
     renderPlates();
   }
 
+  function renderEscape() {
+    const pressureOk = state.pressure >= 110 && state.pressure <= 150;
+    const tempOk = state.chamberTemp >= 450 && state.chamberTemp <= 600;
+    const ready = pressureOk && tempOk;
+
+    el.pressureVal.textContent = `${state.pressure} kPa`;
+    el.chamberTempVal.textContent = `${state.chamberTemp} °C`;
+
+    el.escapeBadge.classList.toggle("active", state.escaped || ready);
+    if (state.escaped) {
+      el.escapeBadge.textContent = "ESCAPED!";
+      el.escapeBtn.disabled = true;
+      el.escapeBtn.textContent = "Chamber Escaped";
+    } else if (ready) {
+      el.escapeBadge.textContent = "READY TO ESCAPE";
+      el.escapeBtn.disabled = false;
+    } else {
+      el.escapeBadge.textContent = "UNSTABLE";
+      el.escapeBtn.disabled = true;
+    }
+  }
+
+  function escapeChamber() {
+    state.escaped = true;
+    logEvent("Volcanic pressure and temperature balanced! Escaped the chamber!", true);
+    renderEscape();
+  }
+
   function updateUI() {
     const deltaT = Math.max(0, state.tHot - state.tCold);
     const rInternal = state.junctions * RESISTANCE_PER_PAIR;
@@ -690,6 +727,7 @@
     renderAllocation();
     renderPathways();
     renderPlates();
+    renderEscape();
   }
 
   el.activateBtn.addEventListener("click", () => {
@@ -754,6 +792,15 @@
   el.holdP2Btn.addEventListener("click", () => toggleHoldPlatform(1));
   el.crossLavaBtn.addEventListener("click", crossLavaGap);
   el.pulseScannerBtn.addEventListener("click", pulseScanner);
+  el.pressureInput.addEventListener("input", (e) => {
+    state.pressure = Number(e.target.value);
+    renderEscape();
+  });
+  el.chamberTempInput.addEventListener("input", (e) => {
+    state.chamberTemp = Number(e.target.value);
+    renderEscape();
+  });
+  el.escapeBtn.addEventListener("click", escapeChamber);
 
   // Smooth platform movement loop
   setInterval(() => {

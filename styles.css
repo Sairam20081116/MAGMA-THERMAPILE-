@@ -862,3 +862,7 @@ input[type="range"]:disabled {
 .plate-card.matched .plate-marker {
   background: var(--active);
 }
+
+.escape-panel {
+  grid-column: 1 / -1;
+}
