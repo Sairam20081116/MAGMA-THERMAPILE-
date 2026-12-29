@@ -24,6 +24,7 @@
       { id: 2, name: "Vent 2", phase: 2 },
       { id: 3, name: "Vent 3", phase: 4 },
     ],
+    alphaSplit: 50,
   };
 
   const el = {
@@ -66,6 +67,15 @@
     ventsTrack: document.getElementById("ventsTrack"),
     crossVentBtn: document.getElementById("crossVentBtn"),
     resetCrossingBtn: document.getElementById("resetCrossingBtn"),
+    dualStatusTag: document.getElementById("dualStatusTag"),
+    splitInput: document.getElementById("splitInput"),
+    splitVal: document.getElementById("splitVal"),
+    alphaCard: document.getElementById("alphaCard"),
+    betaCard: document.getElementById("betaCard"),
+    alphaPowerTag: document.getElementById("alphaPowerTag"),
+    betaPowerTag: document.getElementById("betaPowerTag"),
+    alphaBadge: document.getElementById("alphaBadge"),
+    betaBadge: document.getElementById("betaBadge"),
   };
 
   function logEvent(message, isActiveEvent = false) {
@@ -302,6 +312,32 @@
     renderVents();
   }
 
+  function renderDualThermopiles(totalPower) {
+    const REQUIRED_W = 4.5;
+    const alphaPct = state.alphaSplit;
+    const betaPct = 100 - alphaPct;
+    const alphaPower = totalPower * (alphaPct / 100);
+    const betaPower = totalPower * (betaPct / 100);
+
+    const alphaActive = state.active && alphaPower >= REQUIRED_W;
+    const betaActive = state.active && betaPower >= REQUIRED_W;
+    const activeCount = (alphaActive ? 1 : 0) + (betaActive ? 1 : 0);
+
+    el.splitVal.textContent = `${alphaPct}% / ${betaPct}%`;
+    el.dualStatusTag.textContent = `${activeCount} / 2 ACTIVE`;
+
+    el.alphaPowerTag.textContent = `${alphaPower.toFixed(2)} W / ${REQUIRED_W.toFixed(2)} W`;
+    el.betaPowerTag.textContent = `${betaPower.toFixed(2)} W / ${REQUIRED_W.toFixed(2)} W`;
+
+    el.alphaCard.classList.toggle("active", alphaActive);
+    el.betaCard.classList.toggle("active", betaActive);
+
+    el.alphaBadge.classList.toggle("active", alphaActive);
+    el.betaBadge.classList.toggle("active", betaActive);
+    el.alphaBadge.textContent = alphaActive ? "ACTIVE" : "INACTIVE";
+    el.betaBadge.textContent = betaActive ? "ACTIVE" : "INACTIVE";
+  }
+
   function updateUI() {
     const deltaT = Math.max(0, state.tHot - state.tCold);
     const rInternal = state.junctions * RESISTANCE_PER_PAIR;
@@ -338,6 +374,7 @@
     renderBasalt();
     renderSurfaceBalance(power);
     renderVents();
+    renderDualThermopiles(power);
   }
 
   el.activateBtn.addEventListener("click", () => {
@@ -393,6 +430,10 @@
   el.shuffleBasaltBtn.addEventListener("click", shuffleBasalt);
   el.crossVentBtn.addEventListener("click", crossNextVent);
   el.resetCrossingBtn.addEventListener("click", resetCrossing);
+  el.splitInput.addEventListener("input", (e) => {
+    state.alphaSplit = Number(e.target.value);
+    updateUI();
+  });
 
   // Periodic ember cooling & spawning + volcanic vent cycling
   setInterval(() => {

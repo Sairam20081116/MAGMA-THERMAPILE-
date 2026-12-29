@@ -209,6 +209,36 @@
           </button>
         </div>
       </section>
+
+      <!-- Phase 6: Dual Thermopile Distribution -->
+      <section class="panel dual-panel" aria-labelledby="dualHeading">
+        <div class="panel-header">
+          <h2 id="dualHeading">Dual Thermopile Distribution</h2>
+          <span class="mono-tag" id="dualStatusTag">0 / 2 ACTIVE</span>
+        </div>
+        <p class="panel-hint">
+          Distribute thermal energy so both Thermopile Alpha and Thermopile Beta receive at least 4.50 W.
+        </p>
+        <div class="control-group">
+          <div class="control-label">
+            <label for="splitInput">Energy Split (Alpha / Beta)</label>
+            <span class="control-value" id="splitVal">50% / 50%</span>
+          </div>
+          <input id="splitInput" type="range" min="0" max="100" step="5" value="50" />
+        </div>
+        <div class="dual-grid">
+          <div class="dual-card" id="alphaCard">
+            <span class="door-name">Thermopile Alpha</span>
+            <span class="mono-tag" id="alphaPowerTag">0.00 W / 4.50 W</span>
+            <span class="state-badge" id="alphaBadge">INACTIVE</span>
+          </div>
+          <div class="dual-card" id="betaCard">
+            <span class="door-name">Thermopile Beta</span>
+            <span class="mono-tag" id="betaPowerTag">0.00 W / 4.50 W</span>
+            <span class="state-badge" id="betaBadge">INACTIVE</span>
+          </div>
+        </div>
+      </section>
     </main>
   </div>
 
