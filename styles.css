@@ -609,3 +609,59 @@ input[type="range"]:disabled {
   border-color: rgba(34, 197, 94, 0.5);
   background: rgba(34, 197, 94, 0.08);
 }
+
+.platforms-panel {
+  grid-column: 1 / -1;
+}
+
+.lava-gap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 0.9rem;
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgba(255, 87, 34, 0.2), rgba(220, 38, 38, 0.14));
+  border: 1px solid rgba(255, 87, 34, 0.45);
+  overflow: hidden;
+}
+
+.safe-zone-band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 35%;
+  width: 30%;
+  background: rgba(34, 197, 94, 0.12);
+  border-left: 1px dashed rgba(34, 197, 94, 0.55);
+  border-right: 1px dashed rgba(34, 197, 94, 0.55);
+  pointer-events: none;
+}
+
+.platform-lane {
+  position: relative;
+  height: 36px;
+}
+
+.basalt-platform {
+  position: absolute;
+  top: 0;
+  width: 56px;
+  height: 36px;
+  transform: translateX(-50%);
+  border-radius: 6px;
+  background: #2b3445;
+  border: 2px solid #64748b;
+  color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.basalt-platform.in-zone {
+  border-color: var(--active);
+  box-shadow: 0 0 10px var(--active-glow);
+}

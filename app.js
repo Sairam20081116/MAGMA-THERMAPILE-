@@ -25,6 +25,11 @@
       { id: 3, name: "Vent 3", phase: 4 },
     ],
     alphaSplit: 50,
+    platforms: [
+      { pos: 20, dir: 1, speed: 3.5, held: false },
+      { pos: 80, dir: -1, speed: 4.5, held: false },
+    ],
+    lavaCleared: false,
   };
 
   const el = {
@@ -76,6 +81,12 @@
     betaPowerTag: document.getElementById("betaPowerTag"),
     alphaBadge: document.getElementById("alphaBadge"),
     betaBadge: document.getElementById("betaBadge"),
+    lavaCrossingTag: document.getElementById("lavaCrossingTag"),
+    platform1: document.getElementById("platform1"),
+    platform2: document.getElementById("platform2"),
+    holdP1Btn: document.getElementById("holdP1Btn"),
+    holdP2Btn: document.getElementById("holdP2Btn"),
+    crossLavaBtn: document.getElementById("crossLavaBtn"),
   };
 
   function logEvent(message, isActiveEvent = false) {
@@ -338,6 +349,45 @@
     el.betaBadge.textContent = betaActive ? "ACTIVE" : "INACTIVE";
   }
 
+  function renderPlatforms() {
+    const [p1, p2] = state.platforms;
+    const p1In = p1.pos >= 35 && p1.pos <= 65;
+    const p2In = p2.pos >= 35 && p2.pos <= 65;
+
+    el.platform1.style.left = `${p1.pos}%`;
+    el.platform2.style.left = `${p2.pos}%`;
+    el.platform1.classList.toggle("in-zone", p1In);
+    el.platform2.classList.toggle("in-zone", p2In);
+
+    el.holdP1Btn.textContent = p1.held ? "Release P1" : "Hold P1";
+    el.holdP2Btn.textContent = p2.held ? "Release P2" : "Hold P2";
+
+    if (state.lavaCleared) {
+      el.lavaCrossingTag.textContent = "CLEARED";
+    } else if (p1In && p2In) {
+      el.lavaCrossingTag.textContent = "BRIDGE READY";
+    } else {
+      el.lavaCrossingTag.textContent = "UNBRIDGED";
+    }
+  }
+
+  function toggleHoldPlatform(index) {
+    state.platforms[index].held = !state.platforms[index].held;
+    renderPlatforms();
+  }
+
+  function crossLavaGap() {
+    const bothAligned = state.platforms.every((p) => p.pos >= 35 && p.pos <= 65);
+    if (bothAligned) {
+      state.lavaCleared = true;
+      logEvent("Crossed lava gap safely across aligned basalt platforms!", true);
+    } else {
+      state.lavaCleared = false;
+      logEvent("Lava gap unbridged! Align both P1 and P2 in the 35%–65% zone.");
+    }
+    renderPlatforms();
+  }
+
   function updateUI() {
     const deltaT = Math.max(0, state.tHot - state.tCold);
     const rInternal = state.junctions * RESISTANCE_PER_PAIR;
@@ -375,6 +425,7 @@
     renderSurfaceBalance(power);
     renderVents();
     renderDualThermopiles(power);
+    renderPlatforms();
   }
 
   el.activateBtn.addEventListener("click", () => {
@@ -434,6 +485,26 @@
     state.alphaSplit = Number(e.target.value);
     updateUI();
   });
+
+  el.holdP1Btn.addEventListener("click", () => toggleHoldPlatform(0));
+  el.holdP2Btn.addEventListener("click", () => toggleHoldPlatform(1));
+  el.crossLavaBtn.addEventListener("click", crossLavaGap);
+
+  // Smooth platform movement loop
+  setInterval(() => {
+    state.platforms.forEach((p) => {
+      if (p.held) return;
+      p.pos += p.dir * p.speed;
+      if (p.pos >= 92) {
+        p.pos = 92;
+        p.dir = -1;
+      } else if (p.pos <= 8) {
+        p.pos = 8;
+        p.dir = 1;
+      }
+    });
+    renderPlatforms();
+  }, 100);
 
   // Periodic ember cooling & spawning + volcanic vent cycling
   setInterval(() => {
