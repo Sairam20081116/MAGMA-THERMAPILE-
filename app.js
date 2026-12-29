@@ -16,6 +16,8 @@
       { id: "door-b", name: "Sector B: Coolant Valve", cost: 120, unlocked: false },
       { id: "door-c", name: "Sector C: Core Vault", cost: 220, unlocked: false },
     ],
+    basaltAngles: [90, 180, 270, 90],
+    basaltConnected: false,
   };
 
   const el = {
@@ -47,6 +49,9 @@
     spawnEmberBtn: document.getElementById("spawnEmberBtn"),
     doorsUnlockedTag: document.getElementById("doorsUnlockedTag"),
     doorsList: document.getElementById("doorsList"),
+    basaltStatusTag: document.getElementById("basaltStatusTag"),
+    basaltGrid: document.getElementById("basaltGrid"),
+    shuffleBasaltBtn: document.getElementById("shuffleBasaltBtn"),
   };
 
   function logEvent(message, isActiveEvent = false) {
@@ -147,10 +152,51 @@
     renderDoors();
   }
 
+  function renderBasalt() {
+    const allAligned = state.basaltAngles.every((angle) => angle % 180 === 0);
+    if (allAligned && !state.basaltConnected) {
+      state.basaltConnected = true;
+      logEvent("Basalt blocks aligned! Thermopile conduit CONNECTED (+25% power).", true);
+    } else if (!allAligned && state.basaltConnected) {
+      state.basaltConnected = false;
+      logEvent("Basalt conduit DISCONNECTED.");
+    }
+
+    el.basaltStatusTag.textContent = state.basaltConnected ? "CONNECTED (+25%)" : "DISCONNECTED";
+    el.basaltGrid.innerHTML = "";
+
+    state.basaltAngles.forEach((angle, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      const isAligned = angle % 180 === 0;
+      btn.className = `basalt-block${isAligned ? " aligned" : ""}`;
+      btn.setAttribute("aria-label", `Basalt block ${idx + 1}, ${angle} degrees`);
+      btn.innerHTML = `<div class="basalt-channel" style="transform: rotate(${angle}deg)"></div>`;
+      btn.addEventListener("click", () => rotateBasalt(idx));
+      el.basaltGrid.appendChild(btn);
+    });
+  }
+
+  function rotateBasalt(index) {
+    state.basaltAngles[index] = (state.basaltAngles[index] + 90) % 360;
+    updateUI();
+  }
+
+  function shuffleBasalt() {
+    const options = [90, 180, 270];
+    state.basaltAngles = state.basaltAngles.map(
+      () => options[Math.floor(Math.random() * options.length)]
+    );
+    state.basaltConnected = false;
+    logEvent("Basalt blocks shuffled.");
+    updateUI();
+  }
+
   function updateUI() {
     const deltaT = Math.max(0, state.tHot - state.tCold);
     const rInternal = state.junctions * RESISTANCE_PER_PAIR;
-    const voc = state.active ? state.junctions * SEEBECK_V_PER_C * deltaT : 0;
+    const efficiency = state.basaltConnected ? 1.25 : 1;
+    const voc = state.active ? state.junctions * SEEBECK_V_PER_C * deltaT * efficiency : 0;
     const current = state.active ? voc / (rInternal + state.loadResistance) : 0;
     const power = current * current * state.loadResistance;
 
@@ -179,6 +225,7 @@
     renderThermocoupleBars();
     renderEmbers();
     renderDoors();
+    renderBasalt();
   }
 
   el.activateBtn.addEventListener("click", () => {
@@ -230,6 +277,8 @@
     spawnEmber();
     logEvent("Scanned magma vents for cooling embers.");
   });
+
+  el.shuffleBasaltBtn.addEventListener("click", shuffleBasalt);
 
   // Periodic ember cooling & spawning
   setInterval(() => {

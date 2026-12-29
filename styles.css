@@ -421,3 +421,67 @@ input[type="range"]:disabled {
 .door-card.unlocked .door-cost {
   color: var(--active);
 }
+
+.basalt-panel {
+  grid-column: 1 / -1;
+}
+
+.basalt-track {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  background: #0f131c;
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  flex-wrap: wrap;
+}
+
+.track-end {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem;
+  color: var(--magma);
+  font-weight: 700;
+}
+
+.basalt-grid {
+  display: flex;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.basalt-block {
+  width: 64px;
+  height: 64px;
+  border-radius: 8px;
+  background: #1f2633;
+  border: 2px solid #374151;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+}
+
+.basalt-block:hover {
+  border-color: var(--magma);
+}
+
+.basalt-block.aligned {
+  border-color: var(--active);
+  box-shadow: 0 0 10px var(--active-glow);
+}
+
+.basalt-channel {
+  width: 44px;
+  height: 10px;
+  border-radius: 4px;
+  background: var(--magma);
+  transition: transform 0.2s ease;
+}
+
+.basalt-block.aligned .basalt-channel {
+  background: var(--active);
+}
