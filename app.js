@@ -41,6 +41,8 @@
       { id: 6, hasTarget: true, activated: false },
       { id: 7, hasTarget: false, activated: false },
     ],
+    switchSequence: ["SW-2", "SW-4", "SW-1", "SW-3"],
+    switchProgress: 0,
   };
 
   const el = {
@@ -102,6 +104,8 @@
     fogSector: document.getElementById("fogSector"),
     targetGrid: document.getElementById("targetGrid"),
     pulseScannerBtn: document.getElementById("pulseScannerBtn"),
+    sequenceStatusTag: document.getElementById("sequenceStatusTag"),
+    switchesGrid: document.getElementById("switchesGrid"),
   };
 
   function logEvent(message, isActiveEvent = false) {
@@ -455,6 +459,45 @@
     renderFogTargets();
   }
 
+  function renderSwitches() {
+    const total = state.switchSequence.length;
+    const done = state.switchProgress >= total;
+    el.sequenceStatusTag.textContent = done
+      ? "SEQUENCE COMPLETE"
+      : `${state.switchProgress} / ${total} ACTIVATED`;
+
+    el.switchesGrid.innerHTML = "";
+    ["SW-1", "SW-2", "SW-3", "SW-4"].forEach((label) => {
+      const idxInSeq = state.switchSequence.indexOf(label);
+      const isActivated = idxInSeq < state.switchProgress;
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `switch-btn${isActivated ? " active" : ""}`;
+      btn.textContent = isActivated ? `${label} ✓` : label;
+      btn.disabled = isActivated || done;
+      btn.addEventListener("click", () => pressSwitch(label));
+      el.switchesGrid.appendChild(btn);
+    });
+  }
+
+  function pressSwitch(label) {
+    if (state.switchProgress >= state.switchSequence.length) return;
+    const expected = state.switchSequence[state.switchProgress];
+    if (label === expected) {
+      state.switchProgress += 1;
+      if (state.switchProgress === state.switchSequence.length) {
+        logEvent("Thermal switch sequence COMPLETE!", true);
+      } else {
+        logEvent(`Switch ${label} activated (${state.switchProgress}/${state.switchSequence.length}).`, true);
+      }
+    } else {
+      state.switchProgress = 0;
+      logEvent(`Sequence fault! Expected ${expected}, got ${label}. Sequence reset.`);
+    }
+    renderSwitches();
+  }
+
   function updateUI() {
     const deltaT = Math.max(0, state.tHot - state.tCold);
     const rInternal = state.junctions * RESISTANCE_PER_PAIR;
@@ -494,6 +537,7 @@
     renderDualThermopiles(power);
     renderPlatforms();
     renderFogTargets();
+    renderSwitches();
   }
 
   el.activateBtn.addEventListener("click", () => {

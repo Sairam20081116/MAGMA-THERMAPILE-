@@ -729,3 +729,41 @@ input[type="range"]:disabled {
   color: var(--active);
   z-index: 3;
 }
+
+.sequence-panel {
+  grid-column: 1 / -1;
+}
+
+.switches-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+@media (max-width: 640px) {
+  .switches-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.switch-btn {
+  padding: 0.9rem;
+  border-radius: 8px;
+  background: #0f131c;
+  border: 1px solid var(--panel-border);
+  color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.switch-btn:hover:not(:disabled) {
+  border-color: var(--magma);
+}
+
+.switch-btn.active {
+  border-color: var(--active);
+  background: rgba(34, 197, 94, 0.14);
+  color: var(--active);
+}
